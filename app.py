@@ -6,11 +6,12 @@ from datetime import date
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
-from engine import (LA_MA, TEN_LOAI, danh_gia_bmi, danh_gia_the_trang, doc_rules,
-                    lam_tron, loai_tuan_hoan, mo_ta_khoang, nhom_tuoi_ha,
-                    phan_loai_huyet_ap, phan_loai_the_luc, tinh_bmi, tinh_vong_nguc,
-                    tra_loai, tuoi_tu_nhap)
+from engine import (LA_MA, TEN_LOAI, danh_gia_bmi, danh_gia_chieu_cao_vuot_muc,
+                    danh_gia_the_trang, doc_rules, lam_tron, loai_tuan_hoan, mo_ta_khoang,
+                    nhom_tuoi_ha, phan_loai_huyet_ap, phan_loai_the_luc, tinh_bmi,
+                    tinh_vong_nguc, tra_loai, tuoi_tu_nhap)
 
 NAM_HIEN_TAI = date.today().year
 
@@ -97,8 +98,74 @@ def doc_so(raw: str, lo: float, hi: float, ten: str):
 
 st.title("🩺 Phân loại thể lực & huyết áp")
 st.caption("Theo Quyết định 1613/BYT-QĐ ngày 15/08/1997 của Bộ Y tế. "
-           "Nhập xong một ô rồi nhấn Enter là thấy ngay kết quả phân loại của ô đó. "
+           "Nhập xong một ô, nhấn Tab / Enter / mũi tên xuống để qua ô kế tiếp — "
+           "kết quả phân loại hiện ngay bên dưới ô đó. "
            "Công cụ hỗ trợ tính toán, kết luận cuối cùng thuộc về bác sĩ.")
+
+# Cho phép Enter và mũi tên xuống chuyển sang ô nhập liệu kế tiếp, giống phím Tab.
+# Chạy trong 1 component ẩn (height=0), thao tác trên DOM của trang chính qua window.parent.
+components.html(
+    """
+    <script>
+    (function () {
+        const KHOA = "__phanloai1613_focus_next_idx";
+
+        function layCacO() {
+            try {
+                return Array.from(window.parent.document.querySelectorAll('input[type="text"]'));
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function ganSuKien() {
+            const cacO = layCacO();
+            cacO.forEach((o, idx) => {
+                if (o.dataset.daGanDieuHuong) return;
+                o.dataset.daGanDieuHuong = "1";
+                o.addEventListener("keydown", function (e) {
+                    if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        const ke_tiep = layCacO()[idx + 1];
+                        if (ke_tiep) ke_tiep.focus();
+                    } else if (e.key === "Enter") {
+                        // Để Streamlit tự commit giá trị + chạy lại; chỉ lưu vị trí ô kế
+                        // tiếp, script sẽ focus lại sau khi trang chạy lại xong.
+                        try {
+                            window.parent.sessionStorage.setItem(KHOA, String(idx + 1));
+                        } catch (err) {}
+                    }
+                });
+            });
+        }
+
+        function phucHoiFocus() {
+            let idxStr;
+            try {
+                idxStr = window.parent.sessionStorage.getItem(KHOA);
+            } catch (e) {
+                return;
+            }
+            if (idxStr === null) return;
+            const idx = parseInt(idxStr, 10);
+            const cacO = layCacO();
+            if (cacO.length > idx && document.activeElement !== cacO[idx]) {
+                cacO[idx].focus();
+                try {
+                    window.parent.sessionStorage.removeItem(KHOA);
+                } catch (e) {}
+            }
+        }
+
+        setInterval(function () {
+            ganSuKien();
+            phucHoiFocus();
+        }, 250);
+    })();
+    </script>
+    """,
+    height=0,
+)
 
 tab_nhap, tab_bang = st.tabs(["Nhập số liệu", "Bảng tiêu chuẩn đang dùng"])
 
@@ -278,6 +345,10 @@ with tab_nhap:
             loai_cn = next(c.loai for c in tl.chi_tieu if c.ten == "Cân nặng")
             for dg in danh_gia_the_trang(loai_cc, loai_cn):
                 hop_icd(dg)
+        if chieu_cao is not None:
+            dg_cao = danh_gia_chieu_cao_vuot_muc(gioi, chieu_cao)
+            if dg_cao:
+                hop_icd(dg_cao)
 
 with tab_bang:
     st.markdown("Dữ liệu đọc từ `rules/the_luc.csv` và `rules/huyet_ap.csv`. "
