@@ -147,6 +147,20 @@ def phan_loai_the_luc(gioi: str, doi_tuong: str, chieu_cao: float, can_nang: flo
     return kq
 
 
+# ---------------------------------------------------------------- TUỔI
+def tuoi_tu_nhap(gia_tri: float, nam_hien_tai: int) -> tuple[int | None, bool]:
+    """Cho phép ô 'Tuổi' nhận 1 trong 2 kiểu nhập:
+    - Tuổi trực tiếp: 15-100.
+    - Năm sinh: 1900-năm hiện tại, tự quy đổi tuổi = năm hiện tại - năm sinh.
+    Trả về (tuổi, có_phải_nhập_năm_sinh). (None, False) nếu không khớp kiểu nào."""
+    v = int(round(gia_tri))
+    if 15 <= v <= 100:
+        return v, False
+    if 1900 <= v <= nam_hien_tai:
+        return nam_hien_tai - v, True
+    return None, False
+
+
 # ---------------------------------------------------------------- HUYẾT ÁP
 def nhom_tuoi_ha(tuoi: int, ap_dung_tren_50: bool = True) -> str | None:
     """Bảng 45.1: dưới 30 tuổi. Bảng 45.2: từ 30 đến 50 tuổi. Trên 50: văn bản không quy định."""
