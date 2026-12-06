@@ -54,6 +54,25 @@ def tra_loai(rows: list[dict], x: float) -> dict | None:
     return min(khop, key=lambda r: r["loai"]) if khop else None
 
 
+def _dinh_dang_so(x: float) -> str:
+    return f"{x:g}"
+
+
+def mo_ta_khoang(r: dict) -> str:
+    """Mô tả khoảng tham chiếu của 1 dòng quy tắc dưới dạng chữ, dùng để hiển thị ngay
+    dưới ô nhập, ví dụ '158-162', '163 trở lên', '149 trở xuống'."""
+    mn, mx = r.get("min"), r.get("max")
+    if mn is not None and mx is not None:
+        if mn == mx:
+            return _dinh_dang_so(mn)
+        return f"{_dinh_dang_so(mn)} - {_dinh_dang_so(mx)}"
+    if mn is not None:
+        return f"{_dinh_dang_so(mn)} trở lên"
+    if mx is not None:
+        return f"{_dinh_dang_so(mx)} trở xuống"
+    return "—"
+
+
 @dataclass
 class ChiTieu:
     ten: str
