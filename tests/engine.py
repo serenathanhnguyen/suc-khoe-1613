@@ -188,3 +188,62 @@ def loai_tuan_hoan(loai_ha: int, nhom_tuoi: str | None, loai_chi_tieu_khac: int 
     if loai_ha == 2 and loai_chi_tieu_khac <= 1:
         return 1
     return xau_nhat
+
+
+# ---------------------------------------------------------------- BMI & GỢI Ý ICD-10
+# Phần dưới đây KHÔNG thuộc nội dung QĐ 1613/BYT-QĐ. Đây là lớp đánh giá bổ sung,
+# dùng ngưỡng BMI tham khảo cho người châu Á (WHO / IDI&WPRO, 2000) và mã ICD-10
+# tra cứu để GỢI Ý, không thay thế chẩn đoán của bác sĩ.
+@dataclass
+class DanhGiaICD:
+    nhan: str              # tên đánh giá, ví dụ "Béo phì độ I"
+    icd10: str = ""        # mã ICD-10 gợi ý, rỗng nếu bình thường
+    ten_icd: str = ""      # tên mã ICD-10 (song ngữ)
+    ghi_chu: str = ""      # ghi chú / căn cứ
+
+
+def tinh_bmi(chieu_cao_cm: float, can_nang_kg: float) -> float:
+    m = chieu_cao_cm / 100
+    return can_nang_kg / (m * m)
+
+
+# (BMI thấp, BMI cao, kết quả) — ngưỡng châu Á, KHÔNG phải ngưỡng của QĐ 1613.
+_NGUONG_BMI_CHAU_A = [
+    (0.0, 18.5, "Thiếu cân (gầy)", "R63.6", "Thiếu cân (Underweight)"),
+    (18.5, 23.0, "Bình thường", "", ""),
+    (23.0, 25.0, "Thừa cân (tiền béo phì)", "E66.3", "Thừa cân (Overweight)"),
+    (25.0, 30.0, "Béo phì độ I", "E66.9", "Béo phì không xác định rõ (Obesity, unspecified)"),
+    (30.0, math.inf, "Béo phì độ II trở lên", "E66.8", "Béo phì khác (Other obesity)"),
+]
+
+
+def danh_gia_bmi(bmi: float) -> DanhGiaICD:
+    for duoi, tren, nhan, icd10, ten_icd in _NGUONG_BMI_CHAU_A:
+        if duoi <= bmi < tren:
+            return DanhGiaICD(
+                nhan, icd10, ten_icd,
+                f"BMI = {bmi:.1f}. Ngưỡng tham khảo cho người châu Á (WHO/IDI&WPRO, 2000), "
+                "không thuộc QĐ 1613/BYT-QĐ — bác sĩ cần khám và xác nhận lại.",
+            )
+    return DanhGiaICD("Không xác định")
+
+
+def danh_gia_the_trang(loai_chieu_cao: int, loai_can_nang: int) -> list[DanhGiaICD]:
+    """Gợi ý mã ICD-10 khi chiều cao hoặc cân nặng bị xếp loại IV/V theo bảng Thể lực
+    của QĐ 1613 (phần II.1). Chỉ là gợi ý tham khảo, không phải chẩn đoán."""
+    ket_qua: list[DanhGiaICD] = []
+    if loai_chieu_cao >= 4:
+        muc = "nặng" if loai_chieu_cao == 5 else "nhẹ"
+        ket_qua.append(DanhGiaICD(
+            f"Chiều cao thấp mức độ {muc} (chỉ tiêu chiều cao xếp loại {LA_MA[loai_chieu_cao]})",
+            "E34.3", "Lùn, không phân loại nơi khác (Short stature, not elsewhere classified)",
+            "Gợi ý tham khảo; cần bác sĩ xác định nguyên nhân (dinh dưỡng, nội tiết, di truyền...).",
+        ))
+    if loai_can_nang >= 4:
+        muc = "nặng" if loai_can_nang == 5 else "nhẹ"
+        ket_qua.append(DanhGiaICD(
+            f"Nhẹ cân mức độ {muc} (chỉ tiêu cân nặng xếp loại {LA_MA[loai_can_nang]})",
+            "R63.6", "Thiếu cân (Underweight)",
+            "Gợi ý tham khảo; cần bác sĩ đánh giá tình trạng dinh dưỡng đầy đủ.",
+        ))
+    return ket_qua
