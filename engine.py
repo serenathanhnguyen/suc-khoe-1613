@@ -261,6 +261,25 @@ def danh_gia_bmi(bmi: float) -> DanhGiaICD:
     return DanhGiaICD("Không xác định")
 
 
+# Mốc tham khảo lâm sàng cho "cao quá mức" (tall stature) — KHÔNG thuộc QĐ 1613,
+# vì bảng Thể lực của QĐ 1613 không có giới hạn trên cho chiều cao (loại I là "trở lên").
+_NGUONG_QUA_CAO_CM = {"nam": 200.0, "nu": 185.0}
+
+
+def danh_gia_chieu_cao_vuot_muc(gioi: str, chieu_cao_cm: float) -> DanhGiaICD | None:
+    """Gợi ý mã ICD-10 khi chiều cao vượt mức cao bất thường so với mốc tham khảo lâm sàng.
+    Chỉ là gợi ý tham khảo, không phải chẩn đoán."""
+    nguong = _NGUONG_QUA_CAO_CM.get(gioi)
+    if nguong is not None and chieu_cao_cm >= nguong:
+        return DanhGiaICD(
+            f"Chiều cao vượt mức (≥ {nguong:g} cm)",
+            "E34.4", "Cao quá mức do thể tạng (Constitutional tall stature)",
+            "Mốc tham khảo lâm sàng, không thuộc QĐ 1613/BYT-QĐ; nếu phát triển chiều cao bất "
+            "thường, cần bác sĩ nội tiết khám loại trừ bệnh lý (vd. to đầu chi, rối loạn tuyến yên).",
+        )
+    return None
+
+
 def danh_gia_the_trang(loai_chieu_cao: int, loai_can_nang: int) -> list[DanhGiaICD]:
     """Gợi ý mã ICD-10 khi chiều cao hoặc cân nặng bị xếp loại IV/V theo bảng Thể lực
     của QĐ 1613 (phần II.1). Chỉ là gợi ý tham khảo, không phải chẩn đoán."""
