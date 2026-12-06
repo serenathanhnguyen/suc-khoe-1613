@@ -1,0 +1,20 @@
+﻿nhom_tuoi,chi_tieu,loai,min,max,can_xac_nhan,ghi_chu
+duoi30,tam_thu,1,110,125,0,
+duoi30,tam_thu,2,126,135,0,
+duoi30,tam_thu,3,136,140,0,
+duoi30,tam_thu,4,141,,0,Trên 140 mmHg
+duoi30,tam_thu,4,,99,0,Dưới 100 mmHg
+duoi30,tam_thu,2,100,109,1,Văn bản không quy định 100-109 mmHg; tạm xếp loại 2
+duoi30,tam_truong,1,65,85,0,
+duoi30,tam_truong,2,60,89,0,60 - dưới 90 (65-85 đã thuộc loại 1)
+duoi30,tam_truong,3,90,95,0,
+duoi30,tam_truong,4,96,,0,Trên 95 mmHg
+duoi30,tam_truong,4,,59,0,Dưới 60 mmHg
+30_50,tam_thu,1,,139,0,Dưới 140 mmHg
+30_50,tam_thu,3,140,145,0,Văn bản không có loại 2 cho nhóm 30-50
+30_50,tam_thu,4,146,150,1,"Văn bản chỉ ghi 'trên 150' và '140-145', bỏ trống 146-150; tạm xếp loại 4 (thận trọng)"
+30_50,tam_thu,4,151,,0,Trên 150 mmHg
+30_50,tam_truong,1,,89,0,Dưới 90 mmHg
+30_50,tam_truong,3,90,95,0,
+30_50,tam_truong,4,96,100,0,
+30_50,tam_truong,4,101,,1,"Vượt khỏi bảng (chỉ ghi tới 100); tạm xếp loại 4, nên chuyển bác sĩ"
