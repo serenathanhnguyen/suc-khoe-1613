@@ -2,13 +2,17 @@
 
 Chạy:  streamlit run app.py
 """
+from datetime import date
+
 import pandas as pd
 import streamlit as st
 
 from engine import (LA_MA, TEN_LOAI, danh_gia_bmi, danh_gia_the_trang, doc_rules,
                     lam_tron, loai_tuan_hoan, mo_ta_khoang, nhom_tuoi_ha,
                     phan_loai_huyet_ap, phan_loai_the_luc, tinh_bmi, tinh_vong_nguc,
-                    tra_loai)
+                    tra_loai, tuoi_tu_nhap)
+
+NAM_HIEN_TAI = date.today().year
 
 st.set_page_config(page_title="Phân loại sức khỏe QĐ 1613", page_icon="🩺", layout="wide")
 
@@ -105,15 +109,33 @@ with tab_nhap:
     with c1:
         st.subheader("Thông tin chung")
         gioi_ui = st.radio("Giới tính", ["Nam", "Nữ"], horizontal=True)
-        tuoi_raw = st.text_input("Tuổi", placeholder="ví dụ 30")
+        tuoi_raw = st.text_input(
+            "Tuổi (hoặc năm sinh)",
+            placeholder="ví dụ 30, hoặc năm sinh ví dụ 1996")
         dt_ui = st.radio("Đối tượng", ["Người lao động", "Học sinh, sinh viên"],
                          help="Bảng II.1.2 (lao động) hoặc II.1.1 (học sinh các trường đại học, TCCN, dạy nghề)")
 
     gioi = "nam" if gioi_ui == "Nam" else "nu"
     doi_tuong = "lao_dong" if dt_ui.startswith("Người") else "hoc_sinh"
-    tuoi, loi_tuoi = doc_so(tuoi_raw, 15, 100, "Tuổi")
+
+    tuoi = la_nam_sinh = None
+    loi_tuoi = None
+    s_tuoi = (tuoi_raw or "").strip().replace(",", ".")
+    if s_tuoi != "":
+        try:
+            v_tuoi = float(s_tuoi)
+        except ValueError:
+            loi_tuoi = "Tuổi: vui lòng nhập một số hợp lệ (tuổi hoặc năm sinh)."
+        else:
+            tuoi, la_nam_sinh = tuoi_tu_nhap(v_tuoi, NAM_HIEN_TAI)
+            if tuoi is None:
+                loi_tuoi = (f"Tuổi: nhập tuổi trong khoảng 15-100, hoặc năm sinh hợp lệ "
+                           f"(1900-{NAM_HIEN_TAI}).")
     if loi_tuoi:
         loi.append(loi_tuoi)
+    elif la_nam_sinh:
+        with c1:
+            st.caption(f"Năm sinh {int(v_tuoi)} → tuổi tính được: {tuoi}.")
 
     the_luc_rows_all = doc_rules_cached("the_luc.csv")
     ha_rows_all = doc_rules_cached("huyet_ap.csv")
