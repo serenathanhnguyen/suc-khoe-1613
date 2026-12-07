@@ -6,7 +6,7 @@ duoi30,tam_thu,4,141,,0,Trên 140 mmHg
 duoi30,tam_thu,4,,99,0,Dưới 100 mmHg
 duoi30,tam_thu,2,100,109,1,Văn bản không quy định 100-109 mmHg; tạm xếp loại 2
 duoi30,tam_truong,1,65,85,0,
-duoi30,tam_truong,2,86,89,0, - dưới 90 (65-85 đã thuộc loại 1)
+duoi30,tam_truong,2,60,89,0, - dưới 90 (65-85 đã thuộc loại 1)
 duoi30,tam_truong,3,90,95,0,
 duoi30,tam_truong,4,96,,0,Trên 95 mmHg
 duoi30,tam_truong,4,,59,0,Dưới 60 mmHg
